@@ -1,0 +1,25 @@
+{
+  "name": "phundid-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "fetch-media": "node scripts/fetch-media.mjs",
+    "predev": "node scripts/fetch-media.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/fetch-media.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "15.5.7",
+    "react": "19.1.2",
+    "react-dom": "19.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}
