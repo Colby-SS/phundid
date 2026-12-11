@@ -34,6 +34,7 @@ async function hl(path: string, token: string, body: unknown) {
     },
     body: JSON.stringify(body),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`HighLevel ${path} ${res.status}: ${text.slice(0, 300)}`);
