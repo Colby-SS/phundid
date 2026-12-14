@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
   formatDetection: { telephone: false },
+  // Google Search Console ownership (URL-prefix property for https://phundid.com)
+  verification: { google: "ycbeqtkSLYBRW4gLtLCXlHUCOkfmnk36FgNuMe9vkCA" },
 };
 
 export const viewport: Viewport = {
