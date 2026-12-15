@@ -23,9 +23,9 @@ function credentials() {
   return { token, locationId, testMode: false };
 }
 
-async function hl(path: string, token: string, body: unknown) {
+async function hl(path: string, token: string, body: unknown, method: "POST" | "DELETE" = "POST") {
   const res = await fetch(`${API}${path}`, {
-    method: "POST",
+    method,
     headers: {
       Authorization: `Bearer ${token}`,
       Version: VERSION,
@@ -60,15 +60,25 @@ export async function sendLeadToHighLevel(lead: Lead) {
     email: lead.email,
     phone: lead.phone,
     source: "phundid.com contact form",
-    tags,
+    // Tags are NOT set here: they're removed and re-added below so the
+    // "tag added" workflow trigger fires on every submission, including repeat leads.
   });
 
   const contactId: string | undefined = upsert?.contact?.id;
   if (!contactId) throw new Error("HighLevel upsert returned no contact id");
 
-  // Upsert can skip tags on existing contacts, so add them explicitly as well.
-  await hl(`/contacts/${contactId}/tags`, creds.token, { tags });
+  // Note first, so it's already on the contact when the workflow runs.
   await hl(`/contacts/${contactId}/notes`, creds.token, { body: lead.note });
+
+  // Remove then re-add the lead tags. HighLevel's "Contact Tag added" trigger only
+  // fires when a tag is newly added, so a returning contact would otherwise be missed.
+  // A failed removal (e.g. brand-new contact with no tags) must not block the lead.
+  try {
+    await hl(`/contacts/${contactId}/tags`, creds.token, { tags }, "DELETE");
+  } catch (err) {
+    console.warn("HighLevel tag removal skipped", err);
+  }
+  await hl(`/contacts/${contactId}/tags`, creds.token, { tags });
 
   return { contactId, testMode: creds.testMode };
 }
